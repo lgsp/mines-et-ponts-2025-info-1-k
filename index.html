@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correction Mines-Ponts 2025 — Informatique I MPI</title>
+    <style>
+        :root {
+            --bg: #fafafa;
+            --surface: #ffffff;
+            --text: #1a1a1a;
+            --text-muted: #666666;
+            --accent: #2563eb;
+            --accent-light: #dbeafe;
+            --border: #e5e5e5;
+            --success: #059669;
+            --warning: #d97706;
+            --error: #dc2626;
+            --code-bg: #f3f4f6;
+            --jury-bg: #fef3c7;
+            --jury-border: #f59e0b;
+            --radius: 8px;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        /* Layout */
+        .layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        aside {
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 2rem 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        .logo {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+
+        .logo p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            padding: 1.5rem 1.5rem 0.5rem;
+            font-weight: 600;
+        }
+
+        nav {
+            padding: 0 0.75rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            margin: 0.25rem 0;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .nav-num {
+            font-family: "SF Mono", Monaco, monospace;
+            font-size: 0.75rem;
+            min-width: 24px;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .difficulty {
+            margin-left: auto;
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .difficulty.easy { background: #d1fae5; color: var(--success); }
+        .difficulty.medium { background: #fed7aa; color: var(--warning); }
+        .difficulty.hard { background: #fecaca; color: var(--error); }
+
+        /* Main Content */
+        main {
+            padding: 3rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .welcome {
+            text-align: center;
+            padding: 4rem 0;
+        }
+
+        .welcome h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .welcome p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 3rem;
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Question Cards */
+        .question {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .question.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .q-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .q-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .q-num {
+            font-family: "SF Mono", monospace;
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .q-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+        }
+
+        /* Jury Box */
+        .jury-box {
+            background: var(--jury-bg);
+            border-left: 4px solid var(--jury-border);
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            font-size: 0.95rem;
+        }
+
+        .jury-label {
+            font-weight: 600;
+            color: var(--warning);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Content Sections */
+        .section {
+            margin: 2rem 0;
+        }
+
+        .section h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section p {
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        /* Code Blocks */
+        pre {
+            background: var(--code-bg);
+            padding: 1.25rem;
+            border-radius: var(--radius);
+            overflow-x: auto;
+            font-family: "SF Mono", Monaco, monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+        }
+
+        code {
+            font-family: "SF Mono", Monaco, monospace;
+            background: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--accent);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        .keyword { color: #d73a49; }
+        .function { color: #6f42c1; }
+        .string { color: #032f62; }
+        .comment { color: #6a737d; font-style: italic; }
+        .type { color: #005cc5; }
+
+        /* Math */
+        .math {
+            font-family: "Times New Roman", serif;
+            font-style: italic;
+            background: var(--code-bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .math-block {
+            display: block;
+            text-align: center;
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-family: "Times New Roman", serif;
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+
+        /* Tips and Warnings */
+        .tip, .warning {
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius);
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .tip {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: var(--success);
+        }
+
+        .warning {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: var(--error);
+        }
+
+        .tip::before { content: "💡"; }
+        .warning::before { content: "⚠️"; }
+
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0 1rem 1.5rem;
+            color: var(--text-muted);
+        }
+
+        li {
+            margin: 0.5rem 0;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        button {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background: var(--bg);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        button.primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            aside {
+                display: none;
+            }
+            main {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            aside, .nav-buttons { display: none; }
+            .question { display: block !important; page-break-before: always; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside>
+            <div class="logo">
+                <h1>Mines-Ponts 2025</h1>
+                <p>Informatique I — MPI</p>
+            </div>
+            
+            <div class="section-title">Navigation</div>
+            <nav>
+                <a href="#" class="nav-item active" onclick="showQuestion(0); return false;">
+                    <span class="nav-num">⌂</span> Accueil
+                </a>
+            </nav>
+
+            <div class="section-title">Partie 1 — ABR</div>
+            <nav>
+                <a href="#" class="nav-item" onclick="showQuestion(1); return false;">
+                    <span class="nav-num">1</span> Chaînes en C
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(2); return false;">
+                    <span class="nav-num">2</span> ASCII binaire/hex
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(3); return false;">
+                    <span class="nav-num">3</span> copie_chaine
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(4); return false;">
+                    <span class="nav-num">4</span> abr_creer_noeud
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(5); return false;">
+                    <span class="nav-num">5</span> abr_equilibre
+                    <span class="difficulty medium">Moyen</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(6); return false;">
+                    <span class="nav-num">6</span> Complexité équilibre
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(7); return false;">
+                    <span class="nav-num">7</span> Nœuds minimaux
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(8); return false;">
+                    <span class="nav-num">8</span> Borne hauteur
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(9); return false;">
+                    <span class="nav-num">9</span> abr_rechercher
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(10); return false;">
+                    <span class="nav-num">10</span> Complexité recherche
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(11); return false;">
+                    <span class="nav-num">11</span> Intérêt équilibre
+                    <span class="difficulty easy">Facile</span>
+                </a>
+            </nav>
+
+            <div class="section-title">Partie 2 — Ramasse-miettes</div>
+            <nav>
+                <a href="#" class="nav-item" onclick="showQuestion(12); return false;">
+                    <span class="nav-num">12</span> Marquage
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(13); return false;">
+                    <span class="nav-num">13</span> rm_inserer_tete
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(14); return false;">
+                    <span class="nav-num">14</span> rm_creer_rm
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(15); return false;">
+                    <span class="nav-num">15</span> Marquer accessibles
+                    <span class="difficulty medium">Moyen</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(16); return false;">
+                    <span class="nav-num">16</span> Libérer mémoire
+                    <span class="difficulty medium">Moyen</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(17); return false;">
+                    <span class="nav-num">17</span> Spécificité liste
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(18); return false;">
+                    <span class="nav-num">18</span> Correction partie B
+                    <span class="difficulty medium">Moyen</span>
+                </a>
+            </nav>
+
+            <div class="section-title">Partie 3 — Skip Lists</div>
+            <nav>
+                <a href="#" class="nav-item" onclick="showQuestion(19); return false;">
+                    <span class="nav-num">19</span> sl_rechercher
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(20); return false;">
+                    <span class="nav-num">20</span> sl_mystere
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(21); return false;">
+                    <span class="nav-num">21</span> sl_ajoute — A
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(22); return false;">
+                    <span class="nav-num">22</span> sl_ajoute — B
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(23); return false;">
+                    <span class="nav-num">23</span> sl_ajoute — C
+                    <span class="difficulty medium">Moyen</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(24); return false;">
+                    <span class="nav-num">24</span> Monte-Carlo / Las Vegas
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(25); return false;">
+                    <span class="nav-num">25</span> Complexité idéale
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(26); return false;">
+                    <span class="nav-num">26</span> Espérance niveau k
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(27); return false;">
+                    <span class="nav-num">27</span> Espérance niveau max
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(28); return false;">
+                    <span class="nav-num">28</span> Nœuds horizontaux
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(29); return false;">
+                    <span class="nav-num">29</span> Complexité moyenne
+                    <span class="difficulty hard">Difficile</span>
+                </a>
+            </nav>
+
+            <div class="section-title">Partie 4 — Syntaxe</div>
+            <nav>
+                <a href="#" class="nav-item" onclick="showQuestion(30); return false;">
+                    <span class="nav-num">30</span> Règle C (clef)
+                    <span class="difficulty easy">Facile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(31); return false;">
+                    <span class="nav-num">31</span> Règle V (valeur)
+                    <span class="difficulty medium">Moyen</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(32); return false;">
+                    <span class="nav-num">32</span> Dérivation
+                    <span class="difficulty medium">Moyen</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(33); return false;">
+                    <span class="nav-num">33</span> Automate
+                    <span class="difficulty medium">Moyen</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showQuestion(34); return false;">
+                    <span class="nav-num">34</span> Vérification automate
+                    <span class="difficulty easy">Facile</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main>
+            <!-- Welcome Screen -->
+            <div id="q0" class="question active">
+                <div class="welcome">
+                    <h2>Correction détaillée</h2>
+                    <p>Informatique I – Filière MPI – Concours Mines-Ponts 2025.<br>Correction complète des 34 questions enrichie des remarques officielles du jury.</p>
+                    
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value">34</div>
+                            <div class="stat-label">Questions</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">4</div>
+                            <div class="stat-label">Sections</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">3h</div>
+                            <div class="stat-label">Durée</div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: left; background: var(--surface); padding: 2rem; border-radius: var(--radius); border: 1px solid var(--border); margin-top: 2rem;">
+                        <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">📋 Conseils généraux du jury</h3>
+                        <ul style="color: var(--text-muted); font-size: 0.9rem;">
+                            <li>Les codes attendus sont <strong>courts (&lt; 10 lignes)</strong>. Au-delà, suspecter une complexité excessive.</li>
+                            <li><strong>Ne pas imbriquer des fonctions en C</strong> (interdit, contrairement à OCaml).</li>
+                            <li>Allouer avec <code>malloc</code> dans le tas, pas dans la pile, et vérifier avec <code>assert</code>.</li>
+                            <li>Numéroter clairement chaque question et mettre le code en valeur.</li>
+                            <li>Lire l'annexe des fonctions standard avant de coder (éviter de réimplémenter <code>strcpy</code>).</li>
+                            <li>Distinguer soigneusement <strong>arbre complet</strong> et <strong>arbre équilibré</strong> (Q7-8).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions will be populated here -->
+            <div id="questions-container"></div>
+        </main>
+    </div>
+
+    <script>
+        const questionsData = [
+            // Q1
+            {
+                title: "Représentation des chaînes de caractères en C",
+                difficulty: "easy",
+                jury: "Question globalement bien faite. Cependant, trop de candidats oublient le caractère de fin de chaîne '\\0'.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>En C, une chaîne de caractères est représentée comme un <strong>tableau de char terminé par le caractère nul '\\0'</strong> (valeur ASCII 0). Chaque <code>char</code> occupe exactement 1 octet.</p>
+                        
+                        <div class="math-block">|"arbre"| = 5 lettres + 1 caractère '\\0' = <strong>6 octets</strong></div>
+                        
+                        <p>En mémoire, les octets consécutifs sont :</p>
+                        <pre>'a'(97)  'r'(114)  'b'(98)  'r'(114)  'e'(101)  '\\0'(0)</pre>
+                        
+                        <div class="warning">
+                            <strong>Erreur classique</strong> : oublier le +1 pour '\\0' dans malloc → buffer overflow.
+                        </div>
+                    </div>
+                `
+            },
+            // Q2
+            {
+                title: "Représentation binaire et hexadécimale de 'a' (ASCII 97)",
+                difficulty: "easy",
+                jury: "Question bien faite en général. La représentation hexadécimale est moins maîtrisée.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p><span class="math">97 ÷ 2</span> par divisions successives :</p>
+                        
+                        <div class="math-block">97 = 64 + 32 + 1 = 2⁶ + 2⁵ + 2⁰ → <strong>0110 0001</strong> en binaire</div>
+                        
+                        <p>Pour l'hexadécimal, on regroupe les 8 bits par blocs de 4 :</p>
+                        
+                        <div class="math-block">0110 → 6 | 0001 → 1 → <strong>0x61</strong></div>
+                        
+                        <div class="tip">
+                            Méthode rapide : 97 = 6×16 + 1. Quotient = 6, reste = 1 → <code>0x61</code>.
+                        </div>
+                    </div>
+                `
+            },
+            // Q3
+            {
+                title: "Fonction copie_chaine",
+                difficulty: "easy",
+                jury: "Deux erreurs fréquentes : mauvaise taille d'allocation (oubli du +1 pour '\\0') et non-utilisation de strcpy pourtant donnée en annexe.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="type">char</span>* <span class="function">copie_chaine</span>(<span class="type">char</span>* chaine) {
+    <span class="comment">/* assert(chaine != NULL) garanti par l'énoncé */</span>
+    <span class="type">size_t</span> n = <span class="function">strlen</span>(chaine);
+    <span class="type">char</span>* copie = <span class="function">malloc</span>(n + <span class="keyword">1</span>); <span class="comment">/* +1 pour '\\0' */</span>
+    <span class="function">assert</span>(copie != <span class="keyword">NULL</span>);
+    <span class="function">strcpy</span>(copie, chaine);       <span class="comment">/* copie y compris '\\0' */</span>
+    <span class="keyword">return</span> copie;
+}</pre>
+                        
+                        <div class="warning">
+                            Écrire <code>malloc(n)</code> au lieu de <code>malloc(n+1)</code> → écrasement mémoire sur le '\\0'.
+                        </div>
+                    </div>
+                `
+            },
+            // Q4
+            {
+                title: "Fonction abr_creer_noeud",
+                difficulty: "easy",
+                jury: "Il faut penser à utiliser copie_chaine pour le champ clef, et remplir tous les champs de la structure.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="type">abrNoeud</span>* <span class="function">abr_creer_noeud</span>(<span class="type">char</span>* clef, <span class="type">int</span> valeur,
+                              <span class="type">abrNoeud</span>* fils_gauche,
+                              <span class="type">abrNoeud</span>* fils_droit) {
+    <span class="type">abrNoeud</span>* n = <span class="function">malloc</span>(<span class="keyword">sizeof</span>(<span class="type">abrNoeud</span>));
+    <span class="function">assert</span>(n != <span class="keyword">NULL</span>);
+    n->clef        = <span class="function">copie_chaine</span>(clef); <span class="comment">/* copie propriétaire */</span>
+    n->valeur      = valeur;
+    n->fils_gauche = fils_gauche;          <span class="comment">/* pas de copie (immuabilité) */</span>
+    n->fils_droit  = fils_droit;
+    <span class="keyword">return</span> n;
+}</pre>
+                        
+                        <div class="tip">
+                            Approche <strong>fonctionnelle immuable</strong> : les sous-arbres sont partagés, pas dupliqués.
+                        </div>
+                    </div>
+                `
+            },
+            // Q5
+            {
+                title: "Fonction abr_equilibre",
+                difficulty: "medium",
+                jury: "Il faut écrire une fonction auxiliaire hauteur. Erreur fréquente : le cas de base est l'arbre vide (NULL), non un arbre à un nœud. Les fonctions imbriquées sont interdites en C.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="comment">/* Fonction auxiliaire — NE PAS imbriquer dans abr_equilibre */</span>
+<span class="type">int</span> <span class="function">hauteur</span>(<span class="type">abrNoeud</span>* noeud) {
+    <span class="keyword">if</span> (noeud == <span class="keyword">NULL</span>) <span class="keyword">return</span> -<span class="keyword">1</span>; <span class="comment">/* arbre vide → hauteur -1 */</span>
+    <span class="type">int</span> hg = <span class="function">hauteur</span>(noeud->fils_gauche);
+    <span class="type">int</span> hd = <span class="function">hauteur</span>(noeud->fils_droit);
+    <span class="keyword">return</span> (hg > hd ? hg : hd) + <span class="keyword">1</span>;
+}
+
+<span class="type">int</span> <span class="function">abr_equilibre</span>(<span class="type">abrNoeud</span>* noeud) {
+    <span class="keyword">if</span> (noeud == <span class="keyword">NULL</span>) <span class="keyword">return</span> <span class="keyword">0</span>;
+    <span class="keyword">return</span> <span class="function">hauteur</span>(noeud->fils_gauche) - <span class="function">hauteur</span>(noeud->fils_droit);
+}</pre>
+                        
+                        <div class="warning">
+                            Hauteur de l'arbre vide = -1 (convention permettant h(feuille) = 0).
+                        </div>
+                    </div>
+                `
+            },
+            // Q6
+            {
+                title: "Complexité de abr_equilibre — amélioration",
+                difficulty: "easy",
+                jury: "Pas besoin de démontrer, juste d'énoncer la complexité linéaire. Un grand nombre de candidats ont pensé à l'ajout d'un champ hauteur.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p><strong>Complexité actuelle :</strong> <span class="math">O(N)</span> où N est le nombre de nœuds, car <code>hauteur</code> parcourt récursivement tous les nœuds.</p>
+                        
+                        <p><strong>Amélioration :</strong> Ajouter un champ <code>int hauteur</code> dans <code>abrNoeud</code>, mis à jour lors des insertions. Ainsi <code>abr_equilibre</code> devient <span class="math">O(1)</span>.</p>
+                        
+                        <pre><span class="comment">/* Avec champ hauteur mémoïsé */</span>
+<span class="type">int</span> <span class="function">abr_equilibre</span>(<span class="type">abrNoeud</span>* noeud) {
+    <span class="type">int</span> hg = noeud->fils_gauche ? noeud->fils_gauche->hauteur : -<span class="keyword">1</span>;
+    <span class="type">int</span> hd = noeud->fils_droit  ? noeud->fils_droit->hauteur  : -<span class="keyword">1</span>;
+    <span class="keyword">return</span> hg - hd;
+}</pre>
+                    </div>
+                `
+            },
+            // Q7
+            {
+                title: "Nombre minimal de nœuds dans un ABR équilibré de hauteur h",
+                difficulty: "hard",
+                jury: "Question très mal traitée. La plupart ont confondu 'arbre complet' et 'arbre équilibré'. Les rares copies ayant trouvé la récurrence liée au nombre d'or ont eu tous les points.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Soit <span class="math">N(h)</span> le nombre minimal de nœuds d'un ABR équilibré de hauteur <span class="math">h</span>.</p>
+                        
+                        <p>Pour minimiser, on construit un <strong>arbre de Fibonacci</strong> (AVL minimal) : un sous-arbre de hauteur <span class="math">h-1</span> et un de hauteur <span class="math">h-2</span> :</p>
+                        
+                        <div class="math-block">N(h) = N(h-1) + N(h-2) + 1</div>
+                        
+                        <p>Avec <span class="math">N(-1) = 0</span> et <span class="math">N(0) = 1</span>.</p>
+                        
+                        <p>Cette récurrence est proche de celle de Fibonacci : <span class="math">N(h) ≈ φʰ / √5</span> où <span class="math">φ = (1+√5)/2 ≈ 1.618</span> (nombre d'or).</p>
+                        
+                        <div class="tip">
+                            Approximation attendue : <strong>N(h) ≈ φʰ</strong> ou N(h) croît exponentiellement en h.
+                        </div>
+                    </div>
+                `
+            },
+            // Q8
+            {
+                title: "Borne supérieure de la hauteur d'un ABR équilibré de taille N",
+                difficulty: "hard",
+                jury: "Question très mal traitée, directement liée à Q7. Les copies traitant les arbres complets n'ont pas eu de points.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>De Q7 : <span class="math">N ≥ N(h) ≈ φʰ</span>, donc :</p>
+                        
+                        <div class="math-block">φʰ ≤ N ⟹ h ≤ log_φ(N) = log₂(N) / log₂(φ) ≈ 1.44 × log₂(N)</div>
+                        
+                        <p>On obtient la borne :</p>
+                        
+                        <div class="math-block"><strong>h = O(log N)</strong></div>
+                        
+                        <p>Plus précisément : <span class="math">h ≤ 1.44 × log₂(N)</span>. Un ABR équilibré a toujours une hauteur logarithmique.</p>
+                    </div>
+                `
+            },
+            // Q9
+            {
+                title: "Fonction abr_rechercher",
+                difficulty: "easy",
+                jury: "Question plutôt bien traitée. Erreurs fréquentes : utilisation de == au lieu de strcmp pour comparer des chaînes, et ne pas exploiter la propriété de l'ABR.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="type">int</span> <span class="function">abr_rechercher</span>(<span class="type">abrNoeud</span>* noeud, <span class="type">char</span>* clef) {
+    <span class="comment">/* clef toujours présente (garanti par l'énoncé) */</span>
+    <span class="function">assert</span>(noeud != <span class="keyword">NULL</span>);
+    <span class="type">int</span> cmp = <span class="function">strcmp</span>(clef, noeud->clef);
+    <span class="keyword">if</span> (cmp == <span class="keyword">0</span>) <span class="keyword">return</span> noeud->valeur;
+    <span class="keyword">if</span> (cmp  < <span class="keyword">0</span>) <span class="keyword">return</span> <span class="function">abr_rechercher</span>(noeud->fils_gauche, clef);
+                   <span class="keyword">return</span> <span class="function">abr_rechercher</span>(noeud->fils_droit,  clef);
+}</pre>
+                        
+                        <div class="warning">
+                            <code>strcmp</code> renvoie n'importe quelle valeur négative/positive — ne tester que <code>== 0</code> et <code>&lt; 0</code>.
+                        </div>
+                    </div>
+                `
+            },
+            // Q10
+            {
+                title: "Complexité de abr_rechercher pour un arbre équilibré",
+                difficulty: "easy",
+                jury: "Question bien traitée. La réponse a souvent été juste même pour ceux qui avaient traité le cas des arbres complets en Q8.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>La recherche descend d'au plus <span class="math">h</span> niveaux. D'après Q8, pour un ABR équilibré de taille N :</p>
+                        
+                        <div class="math-block">Complexité = <strong>O(log N)</strong></div>
+                        
+                        <p>Chaque appel fait un <code>strcmp</code> en <span class="math">O(|clef|)</span>, considéré constant si les clefs sont bornées.</p>
+                    </div>
+                `
+            },
+            // Q11
+            {
+                title: "Intérêt de maintenir l'équilibre d'un ABR",
+                difficulty: "easy",
+                jury: "",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Sans équilibre, un ABR peut dégénérer en liste chaînée (insertions croissantes → hauteur N). Les opérations deviennent <span class="math">O(N)</span>.</p>
+                        
+                        <p>Avec équilibre, la hauteur reste <span class="math">O(log N)</span>, garantissant <strong>recherche, insertion et suppression en O(log N)</strong> dans le pire cas.</p>
+                    </div>
+                `
+            },
+            // Q12
+            {
+                title: "Algorithme de marquage",
+                difficulty: "easy",
+                jury: "Très bien traitée pour la première partie. Pour la complexité, beaucoup ont écrit 'O(n)' sans préciser de quel n il s'agit.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p><strong>Variables globales référencées</strong> : a0 et b1.</p>
+                        
+                        <p><strong>Nœuds marqués</strong> (accessibles) :</p>
+                        <ul>
+                            <li>Depuis a0 : a0, a1, a2, a3 (tout l'arbre a)</li>
+                            <li>Depuis b1 : b1, b2, b3 (sous-arbre de b1)</li>
+                        </ul>
+                        
+                        <p>→ <strong>Nœuds à libérer</strong> : <strong>b0, c0, c2</strong></p>
+                        
+                        <p><strong>Complexités :</strong></p>
+                        <ul>
+                            <li>Marquage : <span class="math">O(M)</span> où M = nœuds <em>accessibles</em></li>
+                            <li>Libération : <span class="math">O(A)</span> où A = nœuds <em>alloués</em></li>
+                        </ul>
+                        
+                        <div class="tip">
+                            M ≤ A, et les deux sont différents — le jury insiste sur cette distinction.
+                        </div>
+                    </div>
+                `
+            },
+            // Q13
+            {
+                title: "Fonction rm_inserer_tete",
+                difficulty: "easy",
+                jury: "Question plutôt bien traitée. Quelques candidats ont voulu insérer à la fin — complexité non constante.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="type">rmListeMemoire</span>* <span class="function">rm_inserer_tete</span>(<span class="type">abrNoeud</span>* element,
+                                   <span class="type">rmListeMemoire</span>* liste) {
+    <span class="type">rmListeMemoire</span>* nouveau = <span class="function">malloc</span>(<span class="keyword">sizeof</span>(<span class="type">rmListeMemoire</span>));
+    <span class="function">assert</span>(nouveau != <span class="keyword">NULL</span>);
+    nouveau->element = element;
+    nouveau->suivant = liste;   <span class="comment">/* ancien premier devient deuxième */</span>
+    <span class="keyword">return</span> nouveau;             <span class="comment">/* nouveau premier élément */</span>
+}</pre>
+                        
+                        <div class="tip">
+                            Insertion en tête : O(1) — la donnée référencée par liste n'est pas modifiée.
+                        </div>
+                    </div>
+                `
+            },
+            // Q14
+            {
+                title: "Fonction rm_creer_rm",
+                difficulty: "easy",
+                jury: "Peu de candidats ont correctement initialisé le tableau arbres (mettre toutes les cases à NULL).",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="type">RM</span>* <span class="function">rm_creer_rm</span>(<span class="keyword">void</span>) {
+    <span class="type">RM</span>* rm = <span class="function">malloc</span>(<span class="keyword">sizeof</span>(<span class="type">RM</span>));
+    <span class="function">assert</span>(rm != <span class="keyword">NULL</span>);
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="keyword">0</span>; i < MAX_NB_ARBRES; i++) {
+        rm->arbres[i] = <span class="keyword">NULL</span>;  <span class="comment">/* initialisation explicite */</span>
+    }
+    rm->nb_elements    = <span class="keyword">0</span>;
+    rm->premierElement = <span class="keyword">NULL</span>;
+    <span class="keyword">return</span> rm;
+}</pre>
+                        
+                        <div class="warning">
+                            Ne pas utiliser calloc sans vérifier que NULL vaut 0. La boucle est plus portable.
+                        </div>
+                    </div>
+                `
+            },
+            // Q15
+            {
+                title: "Marquer les nœuds accessibles",
+                difficulty: "medium",
+                jury: "Trop peu de candidats arrêtent le marquage dès qu'un nœud est déjà marqué. Sans cette optimisation, la complexité devient catastrophique.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="keyword">void</span> <span class="function">rm_marquer_elements_accessibles</span>(<span class="type">abrNoeud</span>* element) {
+    <span class="keyword">if</span> (element == <span class="keyword">NULL</span>)        <span class="keyword">return</span>; <span class="comment">/* arbre vide */</span>
+    <span class="keyword">if</span> (element->marque == <span class="keyword">true</span>) <span class="keyword">return</span>; <span class="comment">/* déjà marqué → stop */</span>
+    element->marque = <span class="keyword">true</span>;
+    <span class="function">rm_marquer_elements_accessibles</span>(element->fils_gauche);
+    <span class="function">rm_marquer_elements_accessibles</span>(element->fils_droit);
+}</pre>
+                        
+                        <div class="tip">
+                            Le test <code>if (element->marque)</code> garantit O(M) même avec partage de sous-arbres.
+                        </div>
+                    </div>
+                `
+            },
+            // Q16
+            {
+                title: "Libérer la mémoire — Partie A",
+                difficulty: "medium",
+                jury: "Il y a 3 zones de mémoire à libérer dans un ordre précis. Erreur fréquente : libérer récursivement les descendants.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Quand un nœud n'est pas marqué, libérer :</p>
+                        <ol>
+                            <li>La chaîne <code>clef</code> (allouée par <code>copie_chaine</code>)</li>
+                            <li>Le nœud ABR lui-même</li>
+                            <li>Le maillon de liste (<code>rmListeMemoire</code>)</li>
+                        </ol>
+                        
+                        <pre><span class="comment">/* PARTIE A */</span>
+<span class="function">free</span>(a_detruire->element->clef);  <span class="comment">/* 1. libérer la clef */</span>
+<span class="function">free</span>(a_detruire->element);        <span class="comment">/* 2. libérer le nœud ABR */</span>
+<span class="function">free</span>(a_detruire);                 <span class="comment">/* 3. libérer le maillon */</span></pre>
+                        
+                        <div class="warning">
+                            Après <code>free(a_detruire)</code>, ne plus accéder à <code>a_detruire->suivant</code>.
+                        </div>
+                    </div>
+                `
+            },
+            // Q17
+            {
+                title: "Spécificité des nœuds dans premierElement",
+                difficulty: "easy",
+                jury: "",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>À la fin de la fonction, la liste référencée par <code>rm->premierElement</code> ne contient que les nœuds <strong>accessibles depuis les variables globales</strong> (ceux qui étaient marqués).</p>
+                        
+                        <p>Ces nœuds ne sont plus marqués (la marque a été effacée dans la partie B).</p>
+                    </div>
+                `
+            },
+            // Q18
+            {
+                title: "Correction de la Partie B",
+                difficulty: "medium",
+                jury: "L'utilisation de rm_inserer_tete entraîne une fuite mémoire (les anciens maillons ne sont pas libérés) → pénalisée.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p><strong>Problème :</strong> <code>objets_conserves</code> n'est jamais mis à jour — la liste des nœuds marqués est toujours vide.</p>
+                        
+                        <pre><span class="comment">/* PARTIE B corrigée */</span>
+objet->element->marque = <span class="keyword">false</span>;     <span class="comment">/* effacer la marque */</span>
+<span class="type">rmListeMemoire</span>* a_garder = objet;
+objet = a_garder->suivant;
+a_garder->suivant = objets_conserves; <span class="comment">/* chaîner en tête */</span>
+objets_conserves  = a_garder;         <span class="comment">/* avancer la tête */</span></pre>
+                        
+                        <div class="tip">
+                            On réutilise le maillon existant — pas de malloc ni free, donc pas de fuite mémoire.
+                        </div>
+                    </div>
+                `
+            },
+            // Q19
+            {
+                title: "Fonction sl_rechercher",
+                difficulty: "hard",
+                jury: "Question rarement bien réussie. Beaucoup de codes non aboutis ou n'exploitant pas la structure (complexité dégradée à liste chaînée).",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="type">int</span> <span class="function">sl_rechercher</span>(<span class="type">slListe</span>* liste, <span class="type">char</span>* clef) {
+    <span class="type">slNoeud</span>* courant = liste->sentinelle;
+    <span class="comment">/* Partir du niveau le plus élevé */</span>
+    <span class="keyword">for</span> (<span class="type">int</span> i = liste->niveau_actuel; i >= <span class="keyword">0</span>; i--) {
+        <span class="comment">/* Avancer tant que le nœud suivant est &lt; clef */</span>
+        <span class="keyword">while</span> (courant->suivant_par_niveau[i] != <span class="keyword">NULL</span> &&
+               <span class="function">strcmp</span>(courant->suivant_par_niveau[i]->clef, clef) < <span class="keyword">0</span>) {
+            courant = courant->suivant_par_niveau[i];
+        }
+    }
+    <span class="comment">/* Au niveau 0, le nœud suivant est le candidat */</span>
+    courant = courant->suivant_par_niveau[<span class="keyword">0</span>];
+    <span class="keyword">if</span> (courant != <span class="keyword">NULL</span> && <span class="function">strcmp</span>(courant->clef, clef) == <span class="keyword">0</span>) {
+        <span class="keyword">return</span> courant->valeur;
+    }
+    <span class="keyword">return</span> -<span class="keyword">1</span>; <span class="comment">/* non trouvé */</span>
+}</pre>
+                    </div>
+                `
+            },
+            // Q20
+            {
+                title: "Propriétés de sl_mystere",
+                difficulty: "easy",
+                jury: "Réponses manquaient de précision. La valeur ne suit pas exactement une loi géométrique car bornée par MAX_NIVEAU.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p><code>sl_mystere()</code> renvoie un entier <span class="math">niveau ∈ {0, 1, …, MAX_NIVEAU}</span> avec :</p>
+                        <ul>
+                            <li><span class="math">P(niveau = 0) = 1/2</span></li>
+                            <li><span class="math">P(niveau = k) = (1/2)ᵏ</span> pour <span class="math">k &lt; MAX_NIVEAU</span></li>
+                            <li><span class="math">P(niveau = MAX_NIVEAU) = (1/2)^MAX_NIVEAU</span> (troncature)</li>
+                        </ul>
+                        <p>C'est une <strong>loi géométrique tronquée</strong> de paramètre p = 1/2.</p>
+                    </div>
+                `
+            },
+            // Q21
+            {
+                title: "sl_ajoute_valeur — Partie A",
+                difficulty: "hard",
+                jury: "Parcourir tous les niveaux sans mémoriser le prédécesseur par niveau a été pénalisé.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="comment">/* PARTIE A — trouver le prédécesseur par niveau */</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = liste->niveau_actuel; i >= <span class="keyword">0</span>; i--) {
+    <span class="keyword">while</span> (courant->suivant_par_niveau[i] != <span class="keyword">NULL</span> &&
+           <span class="function">strcmp</span>(courant->suivant_par_niveau[i]->clef, clef) < <span class="keyword">0</span>) {
+        courant = courant->suivant_par_niveau[i];
+    }
+    noeuds_a_mettre_a_jour[i] = courant; <span class="comment">/* prédécesseur niveau i */</span>
+}</pre>
+                        
+                        <div class="tip">
+                            <code>noeuds_a_mettre_a_jour[i]</code> contient le nœud après lequel insérer au niveau i.
+                        </div>
+                    </div>
+                `
+            },
+            // Q22
+            {
+                title: "sl_ajoute_valeur — Partie B",
+                difficulty: "hard",
+                jury: "Question souvent mal comprise. Deux actions requises : placer la sentinelle dans le tableau, et mettre à jour niveau_actuel.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="comment">/* PARTIE B — nouveaux niveaux */</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = liste->niveau_actuel + <span class="keyword">1</span>; i <= niveau; i++) {
+    noeuds_a_mettre_a_jour[i] = liste->sentinelle;
+}
+liste->niveau_actuel = niveau; <span class="comment">/* mise à jour */</span></pre>
+                    </div>
+                `
+            },
+            // Q23
+            {
+                title: "sl_ajoute_valeur — Partie C",
+                difficulty: "medium",
+                jury: "La cohérence avec les réponses aux parties A et B est prise en compte.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <pre><span class="comment">/* PARTIE C — insérer nouveau_noeud */</span>
+<span class="keyword">for</span> (<span class="type">int</span> i = <span class="keyword">0</span>; i <= niveau; i++) {
+    nouveau_noeud->suivant_par_niveau[i] =
+        noeuds_a_mettre_a_jour[i]->suivant_par_niveau[i];
+    noeuds_a_mettre_a_jour[i]->suivant_par_niveau[i] = nouveau_noeud;
+}</pre>
+                        
+                        <div class="tip">
+                            Ordre important : sauvegarder le successeur avant de l'écraser.
+                        </div>
+                    </div>
+                `
+            },
+            // Q24
+            {
+                title: "Monte-Carlo ou Las Vegas ?",
+                difficulty: "easy",
+                jury: "Certains n'ont pas su distinguer les deux types.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Les skip lists sont un algorithme de type <strong>Las Vegas</strong>.</p>
+                        
+                        <ul>
+                            <li><strong>Las Vegas</strong> : résultat toujours <em>correct</em>, temps d'exécution aléatoire.</li>
+                            <li><strong>Monte-Carlo</strong> : temps fixe, résultat parfois incorrect.</li>
+                        </ul>
+                        
+                        <p>Ici, <code>sl_rechercher</code> renvoie toujours la bonne valeur. Seule la performance dépend du hasard.</p>
+                    </div>
+                `
+            },
+            // Q25
+            {
+                title: "Complexité dans une skip list idéale",
+                difficulty: "hard",
+                jury: "Il fallait montrer que le nombre de niveaux est logarithmique, puis que chaque niveau se parcourt en temps constant.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Dans une skip list idéale de n éléments, le niveau k contient <span class="math">n/2ᵏ</span> éléments.</p>
+                        
+                        <p>Le niveau maximal L vérifie <span class="math">n/2^L = 1 ⟹ L = log₂(n)</span>.</p>
+                        
+                        <p>À chaque niveau, on parcourt au plus 2 nœuds avant de descendre.</p>
+                        
+                        <div class="math-block">Coût total ≈ 2 × L = <strong>O(log n)</strong></div>
+                    </div>
+                `
+            },
+            // Q26
+            {
+                title: "Espérance du nombre d'éléments au niveau k",
+                difficulty: "hard",
+                jury: "Il faut reconnaître une loi binomiale.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Chaque élément est présent au niveau k avec probabilité <span class="math">pₖ = (1/2)ᵏ</span>.</p>
+                        
+                        <p>Le nombre d'éléments suit une loi <span class="math">Binomiale(n, pₖ)</span>, d'espérance :</p>
+                        
+                        <div class="math-block">E[Nₖ] = n × pₖ = <strong>n / 2ᵏ</strong></div>
+                    </div>
+                `
+            },
+            // Q27
+            {
+                title: "Espérance du niveau le plus haut",
+                difficulty: "hard",
+                jury: "Moins de 10 copies ont réussi. Nécessite la loi du maximum de variables géométriques.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Soit L = max(L₁, …, Lₙ) où Lᵢ sont i.i.d. géométriques tronquées.</p>
+                        
+                        <div class="math-block">P(L &lt; k) = (1 - 2⁻ᵏ)ⁿ</div>
+                        
+                        <p>Par le lien espérance/fonction de répartition et analyse asymptotique :</p>
+                        
+                        <div class="math-block">E[L] = <strong>Θ(log₂ n)</strong></div>
+                        
+                        <p>(résultat admis dans la suite)</p>
+                    </div>
+                `
+            },
+            // Q28
+            {
+                title: "Nombre moyen de nœuds parcourus horizontalement",
+                difficulty: "hard",
+                jury: "Question rarement traitée avec rigueur.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Entre deux nœuds de niveau ≥ k+1, le nombre de nœuds de niveau k suit une loi géométrique de paramètre 1/2 (succès = présence au niveau k+1).</p>
+                        
+                        <p>Espérance : 2 nœuds parcourus par niveau en moyenne.</p>
+                        
+                        <div class="math-block">E[nœuds parcourus au niveau k] = <strong>O(1)</strong></div>
+                    </div>
+                `
+            },
+            // Q29
+            {
+                title: "Complexité moyenne de la recherche",
+                difficulty: "hard",
+                jury: "",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>D'après Q27 : nombre de niveaux = <span class="math">O(log n)</span> en espérance.</p>
+                        <p>D'après Q28 : chaque niveau = <span class="math">O(1)</span> en espérance.</p>
+                        
+                        <div class="math-block">Complexité moyenne = <strong>O(log n)</strong></div>
+                        
+                        <p>Même complexité moyenne qu'un ABR équilibré, mais sans rotations.</p>
+                    </div>
+                `
+            },
+            // Q30
+            {
+                title: "Règle de production C pour une clef",
+                difficulty: "easy",
+                jury: "Question très bien traitée.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Une clef est une suite finie <strong>non vide</strong> de lettres minuscules :</p>
+                        
+                        <pre>C → L | L C</pre>
+                        
+                        <div class="tip">
+                            La règle doit garantir au moins une lettre — éviter C → ε | L C.
+                        </div>
+                    </div>
+                `
+            },
+            // Q31
+            {
+                title: "Règle de production V pour une valeur",
+                difficulty: "medium",
+                jury: "Les règles non déterministes n'ont pas été acceptées. L'enjeu : traiter le cas du zéro séparément.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>Entier non signé sans zéro non significatif :</p>
+                        
+                        <pre>V → 0 | M | M D
+D → N | N D
+
+N → 0|1|...|9    (tout chiffre)
+M → 1|...|9      (chiffre non nul)</pre>
+                        
+                        <div class="warning">
+                            V → N D* serait non déterministe (0 vs 07 ambigus).
+                        </div>
+                    </div>
+                `
+            },
+            // Q32
+            {
+                title: "Arbre de dérivation",
+                difficulty: "medium",
+                jury: "Certains ne dessinent pas l'arbre complet.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p><strong>{id:5,valeur:12,ok:0}</strong> → Valide. Dérivation :</p>
+                        <pre>T → {S} → {K,S} → {K,K,S} → {K,K,K}
+  → {C:V, C:V, C:V} → {id:5, valeur:12, ok:0}</pre>
+                        
+                        <p><strong>{james:007}</strong> → <strong>Invalide</strong> (007 a des zéros non significatifs).</p>
+                    </div>
+                `
+            },
+            // Q33
+            {
+                title: "Automate déterministe",
+                difficulty: "medium",
+                jury: "Seuls les automates déterministes acceptés. Gérer le zéro à part reste l'enjeu principal.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <p>États clés :</p>
+                        <ul>
+                            <li><strong>q₀</strong> : initial</li>
+                            <li><strong>q₁</strong> : après {</li>
+                            <li><strong>q₂</strong> : dans clef (boucle a-z)</li>
+                            <li><strong>q₃</strong> : après :</li>
+                            <li><strong>q₃₀</strong> : valeur = 0 (pas de chiffre après)</li>
+                            <li><strong>q₃₁</strong> : valeur > 0 (boucle 0-9)</li>
+                            <li><strong>q₄</strong> : final (après })</li>
+                        </ul>
+                        
+                        <p>Transitions : q₃ --0→ q₃₀, q₃ --1-9→ q₃₁, q₃₀ --,→ q₁, q₃₀ --}→ q₄, etc.</p>
+                    </div>
+                `
+            },
+            // Q34
+            {
+                title: "Vérification de l'automate",
+                difficulty: "easy",
+                jury: "Les candidats ayant répondu honnêtement sur l'état problématique de leur automate ont obtenu des points.",
+                content: `
+                    <div class="section">
+                        <h3>✓ Correction</h3>
+                        <ul>
+                            <li><strong>{code:102}</strong> : q₀→q₁→q₂*→q₃→q₃₁→q₃₁→q₃₁→q₄ ✓</li>
+                            <li><strong>{v:0}</strong> : q₀→q₁→q₂→q₃→q₃₀→q₄ ✓</li>
+                            <li><strong>{a:1,b:2}</strong> : q₀→...→q₃₁→q₁→...→q₃₁→q₄ ✓</li>
+                            <li><strong>{james:007}</strong> : Bloqué en q₃₀ sur le deuxième '0' ✗</li>
+                        </ul>
+                        
+                        <div class="tip">
+                            Le rejet de {james:007} confirme l'interdiction des zéros non significatifs.
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        function generateQuestions() {
+            const container = document.getElementById('questions-container');
+            
+            questionsData.forEach((q, index) => {
+                const num = index + 1;
+                const div = document.createElement('div');
+                div.id = `q${num}`;
+                div.className = 'question';
+                
+                const jurySection = q.jury ? `
+                    <div class="jury-box">
+                        <div class="jury-label">📋 Remarque du jury</div>
+                        ${q.jury}
+                    </div>
+                ` : '';
+                
+                const difficultyClass = q.difficulty === 'easy' ? 'easy' : q.difficulty === 'medium' ? 'medium' : 'hard';
+                const difficultyLabel = q.difficulty === 'easy' ? 'Facile' : q.difficulty === 'medium' ? 'Moyen' : 'Difficile';
+                
+                div.innerHTML = `
+                    <div class="q-header">
+                        <div class="q-meta">
+                            <span class="q-num">Q${num}</span>
+                            <span class="difficulty ${difficultyClass}">${difficultyLabel}</span>
+                        </div>
+                        <h2 class="q-title">${q.title}</h2>
+                    </div>
+                    
+                    ${jurySection}
+                    ${q.content}
+                    
+                    <div class="nav-buttons">
+                        <button onclick="showQuestion(${index})" ${index === 0 ? 'style="visibility:hidden"' : ''}>
+                            ← Précédent
+                        </button>
+                        <button class="primary" onclick="showQuestion(${index + 2})" ${index === questionsData.length - 1 ? 'style="visibility:hidden"' : ''}>
+                            Suivant →
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        function showQuestion(n) {
+            // Hide all questions
+            document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            
+            // Show target
+            document.getElementById(`q${n}`).classList.add('active');
+            
+            // Update sidebar active state
+            const navItems = document.querySelectorAll('.nav-item');
+            if (n > 0 && n <= navItems.length) {
+                navItems[n].classList.add('active');
+            } else if (n === 0) {
+                navItems[0].classList.add('active');
+            }
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize
+        generateQuestions();
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const current = document.querySelector('.question.active');
+            if (!current) return;
+            
+            const currentId = parseInt(current.id.replace('q', ''));
+            
+            if (e.key === 'ArrowRight' && currentId < questionsData.length) {
+                showQuestion(currentId + 1);
+            } else if (e.key === 'ArrowLeft' && currentId > 0) {
+                showQuestion(currentId - 1);
+            }
+        });
+    </script>
+</body>
+</html>
